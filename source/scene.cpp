@@ -91,7 +91,7 @@ void sceneChange(Scene *current, Scene *nextScene, C3D_RenderTarget *targetTop,
       break;
     // case SCENE_PAUSE: pauseExit(); break;
     case SCENE_TRANSITION:
-      //transitionCleanup();
+      // transitionCleanup();
       break;
     default:
       break;
@@ -101,35 +101,20 @@ void sceneChange(Scene *current, Scene *nextScene, C3D_RenderTarget *targetTop,
   }
 }
 
-void loadStaticObject(C2D_Image img, Block* block, const TileInfo& info)
-{
-    std::visit(
-        [&](auto&& geometry)
-        {
-            using T = std::decay_t<decltype(geometry)>;
+void loadStaticObject(C2D_Image img, Block *block, const TileInfo &info) {
+  std::visit(
+      [&](auto &&geometry) {
+        using T = std::decay_t<decltype(geometry)>;
 
-            if constexpr (std::is_same_v<T, Rectangle>)
-            {
-                loadGroundBox(
-                    block->col * TILE_SIZE + OFFSET_X,
-                    block->row * TILE_SIZE + OFFSET_Y,
-                    geometry.width,
-                    geometry.height,
-                    info.offsetX,
-                    info.offsetY
-                );
-            }
-            else if constexpr (std::is_same_v<T, Triangle>)
-            {
-                loadTriangleBox(
-                    block->col * TILE_SIZE + OFFSET_X,
-                    block->row * TILE_SIZE + OFFSET_Y,
-                    geometry,
-                    info.offsetX,
-                    info.offsetY
-                );
-            }
-        },
-        info.geometry
-    );
+        if constexpr (std::is_same_v<T, Rectangle>) {
+          loadGroundBox(block->col * TILE_SIZE + OFFSET_X,
+                        block->row * TILE_SIZE + OFFSET_Y, geometry.width,
+                        geometry.height, info.offsetX, info.offsetY, &info);
+        } else if constexpr (std::is_same_v<T, Triangle>) {
+          loadTriangleBox(block->col * TILE_SIZE + OFFSET_X,
+                          block->row * TILE_SIZE + OFFSET_Y, geometry,
+                          info.offsetX, info.offsetY, &info);
+        }
+      },
+      info.geometry);
 }

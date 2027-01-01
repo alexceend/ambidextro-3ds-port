@@ -197,7 +197,7 @@ void loadPhysics() {
 
         TileType type = static_cast<TileType>(level.tiles[i][j]);
 
-        TileInfo info = tile.at(type);
+        TileInfo &info = tile.at(type);
 
         blockList.push_front(block);
 

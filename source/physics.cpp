@@ -7,6 +7,7 @@
 #include "enum.h"
 #include "game_structs.h"
 #include "objects.h"
+#include <cstdint>
 #include <inttypes.h>
 #include <iostream>
 #include <math.h>
@@ -34,7 +35,7 @@ std::unique_ptr<b2World> createWorld(b2Vec2 gravity) {
 }
 
 void loadGroundBox(int pos_x, int pos_y, int width, int height, int offset_x,
-                   int offset_y) {
+                   int offset_y, const TileInfo *info) {
   b2BodyDef groundBodyDef;
   groundBodyDef.position.Set(pixelsToMeters((pos_x + width / 2) + offset_x),
                              pixelsToMeters((pos_y + height / 2) + offset_y));
@@ -49,12 +50,13 @@ void loadGroundBox(int pos_x, int pos_y, int width, int height, int offset_x,
   fixtureDef.shape = &groundBox;
   fixtureDef.filter.categoryBits = GROUND_BITS_;
   fixtureDef.filter.maskBits = WIZARD_BITS_ | WIZARD_FOOT_BITS_;
+  fixtureDef.userData.pointer = reinterpret_cast<uintptr_t>(info);
 
   groundBody->CreateFixture(&fixtureDef);
 }
 
 void loadTriangleBox(int pos_x, int pos_y, const Triangle &triangle,
-                     int offset_x, int offset_y) {
+                     int offset_x, int offset_y, const TileInfo *info) {
   b2BodyDef bodyDef;
   bodyDef.position.Set(pixelsToMeters(pos_x + offset_x),
                        pixelsToMeters(pos_y + offset_y));
@@ -76,6 +78,7 @@ void loadTriangleBox(int pos_x, int pos_y, const Triangle &triangle,
   fixtureDef.shape = &shape;
   fixtureDef.filter.categoryBits = GROUND_BITS_;
   fixtureDef.filter.maskBits = WIZARD_BITS_ | WIZARD_FOOT_BITS_;
+  fixtureDef.userData.pointer = reinterpret_cast<uintptr_t>(info);
 
   body->CreateFixture(&fixtureDef);
 }
